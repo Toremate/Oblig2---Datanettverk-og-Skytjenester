@@ -10,6 +10,8 @@ client_socket.settimeout(1)  # timeout 1 sek
 
 pack_received = 0
 packs_dropped = 0
+
+# RTT = Round Trip Time
 RTT_max = 0
 RTT_min = 2
 RTT_tot = 0
@@ -23,17 +25,17 @@ for sequence_number in range(1, 11):
 
         # Sends message
         client_socket.sendto(message.encode(), (HOST, PORT))
-        # print(f"Sendt: {message}")
+        # print(f"Sent: {message}")
 
         # Response
         try:
             response = client_socket.recv(1024)
-            time_recived = time.time()
+            time_received = time.time()
 
             # Calculate to RTT to ms
-            RTT = (time_recived - time_sent) * 1000
+            RTT = (time_received - time_sent)
 
-            print(f"Packet {sequence_number}: RTT = {RTT:.2f} seconds.")
+            print(f"Packet {sequence_number}: RTT = {RTT} seconds.")
             if RTT > RTT_max:
                 RTT_max = RTT
             if RTT < RTT_min:
@@ -51,12 +53,12 @@ for sequence_number in range(1, 11):
 
 # Stats
 
-pack_stats = (pack_received / sequence_number) * 100
+pack_stats = 100 - (pack_received / sequence_number) * 100
 RTT_AVG = RTT_tot / (sequence_number - packs_dropped)
 
 print(f"--- Statistics ---\n"
       f"{sequence_number} packets sent, {pack_received} packets recevied, {pack_stats:.0f}% packet loss.\n"
-      f"Minimum RTT = {RTT_min:.2f}s, Maximum RTT = {RTT_max:.2f}s, AVG RTT = {RTT_AVG:.2f}s")
+      f"Minimum RTT = {RTT_min:}ms, Maximum RTT = {RTT_max:}ms, AVG RTT = {RTT_AVG:}ms")
 
 
 client_socket.close()
